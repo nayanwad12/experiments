@@ -126,6 +126,15 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: transp
 .wordmark { font-family: Lexend, sans-serif; font-weight: 700; font-size: 148px; letter-spacing: -0.035em; color: #124A33; line-height: 1; padding-right: 8px; }
 .wordmark span { color: #2A9A69; }
 .vtag { position: absolute; left: 0; width: 1920px; text-align: center; }
+.sheet { position: absolute; width: 440px; height: 580px; background: #fff; border-radius: 10px; padding: 30px 30px;
+  box-shadow: 0 30px 60px rgba(16,40,30,0.16), 0 6px 14px rgba(16,40,30,0.08); }
+.sheet .sh { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+.sheet .bar { height: 2px; margin: 12px 0 16px; }
+.sheet .ln { display: flex; justify-content: space-between; margin: 13px 0; }
+.sheet .ln i { display: block; height: 7px; border-radius: 4px; background: #d9dfdb; }
+.tablet { position: absolute; left: 50%; top: 50%; width: 1180px; height: 760px; margin: -400px 0 0 -590px; border-radius: 44px; padding: 18px;
+  background: linear-gradient(145deg, #3a3d40, #16181a 40%, #2a2c2f); box-shadow: 0 60px 120px rgba(16,40,30,0.30), inset 0 0 0 1.5px rgba(255,255,255,0.10); }
+.tablet .tscr { position: relative; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #F4F8F5; }
 </style>
 </head>
 <body>
@@ -191,6 +200,23 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: transp
 </div>
 
 <!-- ============ SEARCH ============ -->
+<!-- ============ OncoVault: no-faces replacements ============ -->
+<div id="consult" class="scene paperbg">
+  <div class="caps abs" id="cs_cap" style="left:150px; top:360px; color:var(--teal); font-size:22px">Consultation time</div>
+  <div class="serif abs" id="cs_clock" style="left:146px; top:400px; font-size:150px; line-height:1; color:var(--ink)">12:00</div>
+  <svg class="abs" id="cs_ring" width="96" height="96" style="left:150px; top:600px" viewBox="0 0 96 96">
+    <circle cx="48" cy="48" r="40" stroke="rgba(30,122,85,0.15)" stroke-width="6" fill="none"/>
+    <circle id="cs_arc" cx="48" cy="48" r="40" stroke="#1E7A55" stroke-width="6" fill="none" stroke-linecap="round" transform="rotate(-90 48 48)" stroke-dasharray="251.3" stroke-dashoffset="0"/></svg>
+  <div class="abs" id="cs_note" style="left:270px; top:622px; font-size:26px; color:#66726b">spent searching through paper</div>
+  <div id="cs_stack" class="abs" style="left:0; top:0; width:1920px; height:1080px"></div>
+</div>
+<div id="overlook" class="scene paperbg">
+  <div id="ol_stack" class="abs" style="left:0; top:0; width:1920px; height:1080px"></div>
+</div>
+<div id="docview" class="scene paperbg">
+  <div class="tablet" id="dv_tab"><div class="tscr" id="dv_scr"></div></div>
+</div>
+
 <div id="search" class="scene paperbg">
   <div class="caps abs" id="se_cap" style="left:510px; top:250px; color:var(--green)">Less time searching</div>
   <div class="sbar" id="se_bar" style="top:300px">
@@ -477,7 +503,7 @@ const SC = {
   s_lead: [28.85, 32.55], s_pow: [32.6, 34.2], s_sec: [0, 0],
   brand: [26.2, 28.75], prod: [35.2, 63.7], search: [0, 0], sixty: [70.7, 72.35], endc: [72.35, 80.0],
 };
-window.META = { SC: OV ? { brand: [31.45, 36.20], prod: [36.20, 59.85], search: [59.85, 62.60], sixty: [65.25, 66.95], endc: [66.95, 75.50] } : new URLSearchParams(location.search).has('v4') ? { docs: [29.85, 34.60], pow4: [34.60, 37.10], soon1: [76.95, 81.90], soonchip: [81.90, 86.40], soon2: [86.40, 89.0] } : SC };
+window.META = { SC: OV ? { consult: [24.30, 26.10], overlook: [28.70, 31.45], docview: [62.60, 65.25], brand: [31.45, 36.20], prod: [36.20, 59.85], search: [59.85, 62.60], sixty: [65.25, 66.95], endc: [66.95, 75.50] } : new URLSearchParams(location.search).has('v4') ? { docs: [29.85, 34.60], pow4: [34.60, 37.10], soon1: [76.95, 81.90], soonchip: [81.90, 86.40], soon2: [86.40, 89.0] } : SC };
 
 function phonePose(el, x, y, s, ry = 0, rx = 0, rz = 0, o = 1) {
   el.style.left = (x - 205) + 'px'; el.style.top = (y - 432) + 'px'; el.style.opacity = o;
@@ -724,7 +750,7 @@ function drawSoon2(t) {
 }
 
 /* ---------------- OncoVault cut (?ov=1): film times follow the new narration ---------------- */
-const SCO = { brand: [31.45, 36.20], prod: [36.20, 59.85], search: [59.85, 62.60], sixty: [65.25, 66.95], endc: [66.95, 75.50] };
+const SCO = { consult: [24.30, 26.10], overlook: [28.70, 31.45], docview: [62.60, 65.25], brand: [31.45, 36.20], prod: [36.20, 59.85], search: [59.85, 62.60], sixty: [65.25, 66.95], endc: [66.95, 75.50] };
 // new film time -> the original product-sequence time, so each animation beat lands on its new word
 const TMAP = [[36.20, 35.20], [36.60, 35.75], [39.30, 37.12], [40.35, 38.45], [40.75, 38.95], [41.60, 39.15], [42.90, 41.30], [43.67, 41.35],
   [44.65, 42.51], [45.90, 44.60], [46.10, 45.70], [47.20, 46.65], [48.20, 47.90], [50.20, 50.30], [52.10, 52.45], [52.35, 52.60],
@@ -835,6 +861,81 @@ function drawBrandOV(t) {
   const kw = eio(seg(t, 32.2, 32.95)); $('br_word').style.clipPath = `inset(-20px ${(1 - kw) * 100}% -20px 0)`; $('br_word').style.opacity = clamp(kw * 3);
   rise($('br_tag'), t, 34.0, 0.6);
 }
+/* ---------------- OncoVault: subtle motion graphics in place of the doctor shots ---------------- */
+const SHEETS = [['SUNRISE DIAGNOSTICS', 'Blood Tests Panel', '#1E7A55'], ['CITY IMAGING CENTRE', 'CT Chest (Contrast)', '#2F6FA8'],
+  ['DISCHARGE SUMMARY', 'Chemotherapy · Cycle 4', '#B35C2E'], ['HISTOPATHOLOGY', 'Core Biopsy · Left Breast', '#7A4FA8'],
+  ['PRESCRIPTION', 'Medication Plan', '#1E7A55'], ['SUNRISE DIAGNOSTICS', 'Tumour Markers', '#1E7A55']];
+function sheetHTML(id, k, hl) {
+  const [lab, title, col] = SHEETS[k % SHEETS.length];
+  const rows = [[110, 40], [86, 34], [124, 46], [96, 38], [140, 30], [104, 44], [90, 36], [118, 40], [80, 34]];
+  return `<div class="sheet" id="${id}"><div class="sh" style="color:${col}"><span>${lab}</span><i style="width:30px;height:30px;border-radius:15px;background:${col};opacity:.15;display:block"></i></div>
+    <div class="bar" style="background:${col}"></div><div style="font-size:22px;font-weight:600;margin-bottom:14px">${title}</div>
+    ${rows.map((r, i) => hl && i === 3 ? `<div class="ln" style="position:relative;padding:6px 8px;margin:7px -8px"><i class="hlbg" style="position:absolute;inset:0;height:auto;border-radius:8px;background:rgba(91,211,154,0.35)"></i>
+        <span style="position:relative;font-size:19px;font-weight:700">CA 15-3</span><span style="position:relative;font-size:19px;font-weight:700;color:#B3402E">33.0 U/mL ↑</span></div>`
+      : `<div class="ln"><i style="width:${r[0] * 1.6}px"></i><i style="width:${r[1] * 1.5}px;background:#c7cfca"></i></div>`).join('')}
+    <div style="position:absolute;left:30px;right:30px;bottom:26px;display:flex;justify-content:space-between;align-items:flex-end"><i style="display:block;width:120px;height:7px;border-radius:4px;background:#e3e8e5"></i><i style="display:block;width:70px;height:26px;border-bottom:2px solid #a9b3ad"></i></div></div>`;
+}
+if (OV) {
+  $('cs_stack').innerHTML = [0, 1, 2, 3, 4, 5, 0, 1].map((k, i) => sheetHTML('cs' + i, k, false)).join('');
+  $('ol_stack').innerHTML = sheetHTML('ol_key', 5, true) + [1, 2, 3, 4].map((k, i) => sheetHTML('ol' + i, k, false)).join('');
+  $('dv_scr').innerHTML = `
+    <div style="position:absolute;left:0;top:0;bottom:0;width:250px;background:linear-gradient(170deg,#2E9E6E,#17603F);color:#fff;padding:34px 26px">
+      <div style="display:flex;align-items:center;gap:10px"><img src="assets/oncovault_mark.png" style="width:34px;height:34px;filter:brightness(0) invert(1)"><b style="font-size:21px">OncoVault</b></div>
+      ${['Overview', 'Timeline', 'Reports', 'Trends', 'Biomarkers'].map((x, i) => `<div style="margin-top:${i ? 10 : 36}px;padding:11px 14px;border-radius:12px;font-size:16px;${i === 0 ? 'background:rgba(255,255,255,0.18);font-weight:600' : 'opacity:.8'}">${x}</div>`).join('')}
+    </div>
+    <div style="position:absolute;left:290px;right:36px;top:34px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:14px;color:#85918a">Patient</div><div style="font-size:28px;font-weight:600">Anita Verma · 52F</div></div>
+        <div id="dv_ready" style="font-size:15px;font-weight:600;color:#1E7A55;background:#E3F3EA;padding:9px 16px;border-radius:18px">✓ Summary ready</div></div>
+      <div class="card" style="margin-top:22px;padding:20px 22px;font-size:16px;line-height:1.6;color:#46524a;border:1px solid #E2EAE4">
+        <div style="font-size:13px;font-weight:600;letter-spacing:.12em;color:#1E7A55;margin-bottom:6px">CASE SUMMARY</div>
+        Left breast IDC, Grade 2, ER+/PR+/HER2−, diagnosed Feb 2024. AC → Paclitaxel, breast-conserving surgery, radiotherapy. On Letrozole; CA 15-3 trending down, latest PET-CT clear.</div>
+      <div style="margin-top:26px;font-size:13px;font-weight:600;letter-spacing:.12em;color:#1E7A55">TREATMENT TIMELINE</div>
+      <div style="position:relative;margin-top:16px;height:150px;overflow:hidden">
+        <div id="dv_tl" style="position:absolute;left:0;top:0;height:150px;width:2400px">
+          <div style="position:absolute;left:0;right:0;top:56px;height:3px;background:#C3E6D3"></div>
+          ${[['2019', 'Screening mammogram'], ['2021', 'Routine bloods'], ['2023', 'Annual check'], ['Feb 2024', 'Diagnosis · biopsy'], ['Mar 2024', 'AC × 4'], ['Jun 2024', 'Paclitaxel × 12'],
+             ['Aug 2024', 'Surgery'], ['Oct 2024', 'Radiotherapy'], ['Jan 2025', 'Letrozole'], ['Aug 2025', 'PET-CT clear']].map((e, i) => `
+            <div style="position:absolute;left:${40 + i * 230}px;top:0;width:210px"><div style="font-size:15px;font-weight:600;color:#1E7A55">${e[0]}</div>
+              <i style="display:block;width:16px;height:16px;border-radius:8px;background:#fff;border:3px solid #2CA36F;margin:16px 0 0 0"></i>
+              <div style="font-size:15px;color:#46524a;margin-top:14px">${e[1]}</div></div>`).join('')}
+        </div></div>
+      <div style="display:flex;gap:14px;margin-top:10px">${[['CA 15-3', '24.1', 'U/mL ↓'], ['Reports', '38', 'organised'], ['Years', '6', 'of history']].map(c => `
+        <div class="card" style="flex:1;padding:16px 18px;border:1px solid #E2EAE4"><div style="font-size:13px;color:#85918a">${c[0]}</div><b style="font-size:30px">${c[1]}</b> <span style="font-size:14px;color:#66726b">${c[2]}</span></div>`).join('')}</div>
+    </div>`;
+}
+function drawConsult(t) {
+  rise($('cs_cap'), t, 24.35, 0.5); rise($('cs_clock'), t, 24.45, 0.6); rise($('cs_note'), t, 24.9, 0.5);
+  const left = 12 * 60 - Math.floor((t - 24.3) * 40);      // the clock runs fast: time slipping away
+  $('cs_clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  $('cs_arc').setAttribute('stroke-dashoffset', 251.3 * clamp((t - 24.3) / 6));
+  $('cs_ring').style.opacity = seg(t, 24.5, 24.9);
+  // a stack of reports, flipped through one after another
+  for (let i = 0; i < 8; i++) {
+    const e = $('cs' + i), base = 7 - i, flip = eio(seg(t, 24.55 + i * 0.2, 24.85 + i * 0.2));
+    const x = 1120 + base * 6 + flip * 260, y = 230 + base * 5 - flip * 140, r = -3 + base * 1.2 + flip * 12;
+    e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.zIndex = 20 + i;
+    e.style.transform = `rotate(${r}deg)`; e.style.opacity = clamp(seg(t, 24.3, 24.6)) * (1 - flip);
+  }
+}
+function drawOverlook(t) {
+  const key = $('ol_key'), k0 = eo(seg(t, 28.7, 29.2));
+  key.style.left = '740px'; key.style.top = (240 + (1 - k0) * 40) + 'px'; key.style.opacity = k0; key.style.transform = `rotate(-2deg) scale(${1.02 - 0.02 * k0})`; key.style.zIndex = 10;
+  key.querySelector('.hlbg').style.opacity = 0.4 + 0.6 * Math.abs(Math.sin((t - 28.7) * 3)) * (1 - seg(t, 29.8, 30.6));
+  [[-260, -40, -9], [240, 30, 7], [-120, 60, -4], [150, -50, 5]].forEach(([dx, dy, r], i) => {
+    const e = $('ol' + i), a = 29.55 + i * 0.32, k = eio(seg(t, a, a + 0.55));
+    e.style.left = (740 + dx * (1 - k) * 2.4 + dx * 0.12) + 'px'; e.style.top = (240 + dy * (1 - k) * 3 + dy * 0.1) + 'px';
+    e.style.transform = `rotate(${r * (1 - 0.6 * k)}deg)`; e.style.opacity = clamp(k * 1.5); e.style.zIndex = 11 + i;
+  });
+  const d = eio(seg(t, 29.8, 31.3));
+  $('overlook').style.filter = `saturate(${1 - 0.6 * d}) brightness(${1 - 0.08 * d})`;
+}
+function drawDocview(t) {
+  const T = $('dv_tab'), k = eo(seg(t, 62.6, 63.3));
+  T.style.opacity = clamp(k * 2); T.style.transform = `translateY(${(1 - k) * 60}px) scale(${0.86 + 0.04 * eo(seg(t, 62.6, 65.25))})`;
+  $('dv_tl').style.left = (-eio(seg(t, 63.1, 65.0)) * 1300) + 'px';
+  const r = eback(seg(t, 64.5, 64.9)); $('dv_ready').style.opacity = clamp(seg(t, 64.5, 64.7)); $('dv_ready').style.transform = `scale(${0.8 + 0.2 * r})`;
+}
+
 function drawEndOV(t) {
   const L = $('en_logo'); L.style.transform = `scale(${0.97 + 0.03 * eo(seg(t, 66.95, 74.5))})`;
   const km = eback(seg(t, 67.0, 67.6)); $('en_mark').style.opacity = clamp(seg(t, 67.0, 67.3)); $('en_mark').style.transform = `scale(${0.7 + 0.3 * km}) rotate(${(1 - km) * -20}deg)`;
@@ -852,6 +953,9 @@ window.renderFrame = function (fi) {
     if (t >= SCO.search[0] && t < SCO.search[1]) drawSearch(t + 5.75);
     if (t >= SCO.sixty[0] && t < SCO.sixty[1]) drawSixty(t + 5.45);
     if (t >= SCO.endc[0] && t < SCO.endc[1]) drawEndOV(t);
+    if (t >= SCO.consult[0] && t < SCO.consult[1]) drawConsult(t);
+    if (t >= SCO.overlook[0] && t < SCO.overlook[1]) drawOverlook(t);
+    if (t >= SCO.docview[0] && t < SCO.docview[1]) drawDocview(t);
     return true;
   }
   if (V4) {

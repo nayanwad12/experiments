@@ -45,15 +45,15 @@ SHOTS = [
     (17.45, 18.55, 18.34, 19.44, 1.00, 1.02, None),  # PDF + folder — "Prescriptions…"
     (18.55, 19.80, 19.60, 20.85, 1.00, 1.03, None),  # paper in hand — "…in physical folders"
     # 19.80-24.30 split-screen (built below)
-    (24.30, 26.10, 63.75, 65.55, 1.00, 1.04, None),  # consultation — "Clinicians spend precious consultation time"
+    # 24.30-26.10 consultation clock + a stack of reports being flipped (mg) — no doctor faces
     (26.10, 28.70, 65.65, 67.55, 1.00, 1.05, None),  # searching through paper — "searching through stacks of paper"
-    (28.70, 31.45, 67.65, 70.30, 1.00, 1.06, "drain"),  # doctor reading — "key details may be overlooked"
+    # 28.70-31.45 a highlighted result buried under more paper, colour drains (mg)
     # 31.45-59.85 brand reveal, vault, app (mg); 59.85-62.60 search (mg)
-    (62.60, 65.25, 29.00, 31.70, 1.00, 1.04, "crop"),  # the doctors at the screen — "years of medical history"
+    # 62.60-65.25 clinician's tablet: case summary + years of timeline (mg)
     # 65.25-66.95 "under 60 seconds" (mg); 66.95-75.50 end card (mg)
 ]
 GRID = (19.80, 24.30)
-MG_FULL = [(31.45, 36.20), (36.20, 59.85), (59.85, 62.60), (65.25, 66.95), (66.95, DUR + 1)]
+MG_FULL = [(24.30, 26.10), (28.70, 31.45), (62.60, 65.25), (31.45, 36.20), (36.20, 59.85), (59.85, 62.60), (65.25, 66.95), (66.95, DUR + 1)]
 LEAKS = [(31.45, 1.0, 0.40), (36.20, 0.7, 0.22), (66.95, 1.1, 0.35)]
 PAPER = np.array([0.953, 0.969, 0.957], np.float32)   # #F3F7F4
 

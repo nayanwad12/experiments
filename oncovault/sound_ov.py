@@ -89,7 +89,7 @@ def design():
     place(fx, S.roomtone(8.8, 1.0), 0.0)
     place(fx, S.roomtone(11.2, 0.7), 8.6)
     place(fx, S.roomtone(7.3, 0.7), 24.2)
-    place(fx, S.roomtone(2.8, 0.7), 62.5)
+    place(fx, pan(w(0.6, 0.6, 300, 3500), 0), 62.45)                     # into the clinician's tablet
     place(fx, pan(paper(0.7, 1.0), 0.2), 7.1)
     place(fx, pan(paper(0.8, 0.9), -0.1), 9.0)
     place(fx, pan(paper(0.6, 0.8), 0.2), 10.6)
@@ -107,8 +107,12 @@ def design():
         place(fx, pan(tick(0.5, 1320), -0.3 + 0.15 * k), 22.5 + k * 0.15)
     brk = S.noise_burst(0.35, 400, 3000, 0.002, 0.07, 0.10)
     place(fx, pan(brk, 0), 23.3)
+    for i in range(8):                               # reports flipped through on the consultation clock
+        place(fx, pan(paper(0.28, 0.75), 0.3 + 0.05 * i), 24.55 + i * 0.2)
     place(fx, pan(paper(0.7, 0.7), 0.1), 26.4)
     place(fx, pan(paper(0.6, 0.6), -0.1), 27.4)
+    for i in range(4):                               # more paper slides over the key result
+        place(fx, pan(paper(0.45, 0.8), [-0.5, 0.5, -0.3, 0.4][i]), 29.55 + i * 0.32)
     n = int(2.6 * SR)                               # "may be overlooked": a low swell that thins out
     drone = np.sin(2 * np.pi * S.hz(38) * T(n)) * 0.05 + filt(S.rng.standard_normal(n), "lp", 300, 2) * 0.02
     place(fx, pan(drone * np.sin(np.pi * np.clip(T(n) / 2.6, 0, 1)), 0), 28.8)
