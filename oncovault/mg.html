@@ -171,6 +171,10 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: transp
   <div id="k_sec1" class="kline serif" style="top:360px">Your entire journey,</div>
   <div id="k_sec2" class="kline serif" style="top:452px"><em>one secure place.</em></div>
   <div id="rchips"></div>
+  <div id="k_snap1" class="kline serif" style="top:360px; display:none">Snap a photo,</div>
+  <div id="k_snap2" class="kline serif" style="top:452px; display:none"><em>or upload a PDF.</em></div>
+  <div id="k_src1" class="kline serif" style="top:350px; font-size:68px; display:none">Every detail, linked</div>
+  <div id="k_src2" class="kline serif" style="top:432px; font-size:68px; display:none"><em>to its original report.</em></div>
   <div id="k_exact" class="kline serif" style="top:330px">Exactly<br><em>as they are.</em></div>
   <div id="k_no1" class="kline" style="top:560px; font-size:52px; font-weight:400"><span class="chk"><svg width="22" height="18"><path d="M2 9l6 6L20 3" stroke="#fff" stroke-width="3" fill="none"/></svg></span>No renaming.</div>
   <div id="k_no2" class="kline" style="top:650px; font-size:52px; font-weight:400"><span class="chk"><svg width="22" height="18"><path d="M2 9l6 6L20 3" stroke="#fff" stroke-width="3" fill="none"/></svg></span>No sorting.</div>
@@ -268,6 +272,7 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: transp
 
 <script>
 const FPS = 24;
+const OV = new URLSearchParams(location.search).has('ov');   // OncoVault cut
 const $ = id => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
@@ -455,7 +460,8 @@ $('phones').innerHTML =
 // the side phones show the finished upload state
 document.querySelectorAll('#p3 .pbar i').forEach(e => e.style.width = '100%');
 
-const FEATS = [['Tumour marker trends', 53.18, ICON.lab], ['Vital signs', 54.39, '<b style="color:#1E7A55">♥</b>'], ['Treatment history', 55.36, ICON.drip],
+const FEATS = OV ? [['Tumour markers', 53.18, ICON.lab, 0], ['Treatments', 55.36, ICON.drip, 2], ['Scans', 56.30, ICON.scan, 3], ['Key biomarkers', 58.16, '<b style="color:#1E7A55">✦</b>', 5]]
+  : [['Tumour marker trends', 53.18, ICON.lab], ['Vital signs', 54.39, '<b style="color:#1E7A55">♥</b>'], ['Treatment history', 55.36, ICON.drip],
                ['Scans', 56.30, ICON.scan], ['Pathology', 56.97, ICON.micro], ['Key biomarkers', 58.16, '<b style="color:#1E7A55">✦</b>']];
 $('features').innerHTML = FEATS.map((f, i) => `<div class="feat" id="ft${i}" style="top:${205 + i * 112}px"><div class="dot">${f[2].replace(/width="20" height="20"/, 'width="26" height="26"')}</div><span>${f[0]}</span></div>`).join('');
 const RCH = [['Blood report', 'lab', -470, -250], ['CT scan', 'scan', -520, 30], ['Pathology', 'micro', -430, 300], ['Prescription', 'rx', 400, -290],
@@ -471,7 +477,7 @@ const SC = {
   s_lead: [28.85, 32.55], s_pow: [32.6, 34.2], s_sec: [0, 0],
   brand: [26.2, 28.75], prod: [35.2, 63.7], search: [0, 0], sixty: [70.7, 72.35], endc: [72.35, 80.0],
 };
-window.META = { SC: new URLSearchParams(location.search).has('v4') ? { docs: [29.85, 34.60], pow4: [34.60, 37.10], soon1: [76.95, 81.90], soonchip: [81.90, 86.40], soon2: [86.40, 89.0] } : SC };
+window.META = { SC: OV ? { brand: [31.45, 36.50], prod: [36.50, 59.85], search: [59.85, 62.60], sixty: [65.25, 66.95], endc: [66.95, 75.50] } : new URLSearchParams(location.search).has('v4') ? { docs: [29.85, 34.60], pow4: [34.60, 37.10], soon1: [76.95, 81.90], soonchip: [81.90, 86.40], soon2: [86.40, 89.0] } : SC };
 
 function phonePose(el, x, y, s, ry = 0, rx = 0, rz = 0, o = 1) {
   el.style.left = (x - 205) + 'px'; el.style.top = (y - 432) + 'px'; el.style.opacity = o;
@@ -580,7 +586,7 @@ function drawProd(t) {
   const pts = [...$('ov_pts').children], vals = [...$('ov_vals').children];
   pts.forEach((c, i) => { const k = eback(seg(t, 53.2 + i * 0.3, 53.5 + i * 0.3)); c.setAttribute('r', 6 * k); vals[i].style.opacity = seg(t, 53.3 + i * 0.3, 53.6 + i * 0.3); });
   const offs = [0, 0, 250, 440, 560, 680];
-  let sc = 0; FEATS.forEach((f, i) => { if (i) sc = lerp(sc, offs[i], eio(seg(t, f[1] - 0.1, f[1] + 0.35))); });
+  let sc = 0; FEATS.forEach((f, i) => { if (i) sc = lerp(sc, offs[f[3] ?? i], eio(seg(t, f[1] - 0.1, f[1] + 0.35))); });
   sc = lerp(sc, 0, eio(seg(t, 59.3, 60.2)));
   $('ov_scroll').style.top = (-sc) + 'px';
 
@@ -717,8 +723,137 @@ function drawSoon2(t) {
   rise($('sn_all'), t, 87.3, 0.6);
 }
 
+/* ---------------- OncoVault cut (?ov=1): film times follow the new narration ---------------- */
+const SCO = { brand: [31.45, 36.50], prod: [36.50, 59.85], search: [59.85, 62.60], sixty: [65.25, 66.95], endc: [66.95, 75.50] };
+// new film time -> the original product-sequence time, so each animation beat lands on its new word
+const TMAP = [[36.50, 35.20], [39.30, 37.12], [40.35, 38.45], [40.75, 38.95], [41.60, 39.15], [42.90, 41.30], [43.67, 41.35],
+  [44.65, 42.51], [45.90, 44.60], [46.10, 45.70], [47.20, 46.65], [48.20, 47.90], [50.20, 50.30], [52.10, 52.45], [52.35, 52.60],
+  [52.84, 53.18], [53.82, 55.36], [54.61, 56.30], [55.48, 58.16], [56.60, 58.90], [56.70, 59.10], [99, 59.10]];
+function tmap(t) {
+  if (t <= TMAP[0][0]) return TMAP[0][1] + (t - TMAP[0][0]);
+  for (let i = 1; i < TMAP.length; i++) { const [a0, b0] = TMAP[i - 1], [a1, b1] = TMAP[i];
+    if (t <= a1) return b0 + (t - a0) * (b1 - b0) / (a1 - a0); }
+  return TMAP[TMAP.length - 1][1];
+}
+function camScreen() {
+  return `<div class="screen" id="scr_cam" style="background:#0c0f0d; z-index:46">${STATUS(false)}
+   <div style="position:absolute;left:0;right:0;top:58px;text-align:center;color:#fff;font-size:17px;font-weight:600">Add report</div>
+   <div style="position:absolute;left:14px;right:14px;top:96px;height:560px;border-radius:22px;overflow:hidden;
+        background:radial-gradient(500px 400px at 50% 40%, #8a6a4e, #5a412f 70%, #3d2c20)">
+     <div id="cam_page" style="position:absolute;left:58px;top:70px;width:246px;height:330px;background:#fbfaf6;border-radius:4px;
+          transform:rotate(-4deg);box-shadow:0 18px 30px rgba(0,0,0,0.35);padding:18px 16px">
+       <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:10px;letter-spacing:.12em;color:#1E7A55">SUNRISE DIAGNOSTICS</b><i style="width:22px;height:22px;border-radius:11px;background:#E3F3EA;display:block"></i></div>
+       <div style="height:2px;background:#1E7A55;margin:8px 0 10px"></div>
+       <div style="font-size:11px;font-weight:600;margin-bottom:8px">Blood Tests Panel</div>
+       ${[86, 70, 92, 64, 80, 74, 88, 60, 78, 68].map(w => `<div style="display:flex;justify-content:space-between;margin:7px 0"><i style="display:block;height:5px;width:${w}px;background:#cfd3cf;border-radius:3px"></i><i style="display:block;height:5px;width:34px;background:#b8bdb9;border-radius:3px"></i></div>`).join('')}
+       <div style="position:absolute;right:16px;bottom:16px;width:60px;height:22px;border-radius:4px;border:1.5px solid #b8bdb9"></div>
+     </div>
+     <div id="cam_frame" style="position:absolute;left:46px;top:58px;width:270px;height:356px;transform:rotate(-4deg)">
+       ${['left:0;top:0;border-left:4px solid;border-top:4px solid', 'right:0;top:0;border-right:4px solid;border-top:4px solid',
+          'left:0;bottom:0;border-left:4px solid;border-bottom:4px solid', 'right:0;bottom:0;border-right:4px solid;border-bottom:4px solid']
+          .map(c => `<i style="position:absolute;width:34px;height:34px;border-color:#5BD39A;border-radius:6px;${c}"></i>`).join('')}
+     </div>
+     <div id="cam_pill" style="position:absolute;left:50%;top:446px;transform:translateX(-50%);background:rgba(16,40,30,0.72);color:#fff;font-size:13px;font-weight:500;padding:8px 14px;border-radius:16px;white-space:nowrap">
+       <span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:#5BD39A;margin-right:8px"></span>Lab report detected</div>
+     <div id="cam_flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div>
+   </div>
+   <div style="position:absolute;left:0;right:0;top:676px;display:flex;justify-content:center;gap:22px;font-size:13px;font-weight:600;letter-spacing:.12em">
+     <span id="cam_m0" style="color:#5BD39A">PHOTO</span><span id="cam_m1" style="color:rgba(255,255,255,0.55)">PDF</span></div>
+   <div id="cam_shut" style="position:absolute;left:50%;top:716px;width:78px;height:78px;margin-left:-39px;border-radius:39px;border:4px solid #fff;display:flex;align-items:center;justify-content:center">
+     <i style="display:block;width:62px;height:62px;border-radius:31px;background:#fff"></i></div>
+   <div id="cam_thumb" style="position:absolute;left:44px;top:730px;width:48px;height:56px;border-radius:8px;background:#fbfaf6;border:2px solid #fff;opacity:0"></div>
+   <div id="cam_pdf" style="position:absolute;right:40px;top:730px;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center"><div class="fic" style="width:34px;height:38px;border-radius:8px"><b style="font-size:8px">PDF</b></div></div>
+   <div id="cam_toast" style="position:absolute;left:50%;top:620px;transform:translateX(-50%);background:#fff;color:#1B1D1C;font-size:14px;font-weight:600;padding:10px 16px;border-radius:14px;white-space:nowrap;opacity:0;box-shadow:0 10px 24px rgba(0,0,0,0.3)">
+     <span style="color:#1E7A55">✓</span>&nbsp; 2 reports added</div>
+  </div>`;
+}
+function srcSheet() {
+  const rows = [['Hemoglobin', '11.8', 'g/dL'], ['TLC', '6,420', '/µL'], ['Platelets', '2.1', 'L/µL'], ['CA 15-3', '33.0', 'U/mL'], ['ALT (SGPT)', '28', 'U/L'], ['Creatinine', '0.8', 'mg/dL']];
+  return `<div id="src_dim" style="position:absolute;inset:0;background:rgba(10,20,15,0.35);opacity:0;z-index:46"></div>
+   <div id="src_tap" style="position:absolute;left:228px;top:236px;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #2CA36F;opacity:0;z-index:47"></div>
+   <div id="src_sheet" style="position:absolute;left:0;right:0;top:250px;bottom:0;background:#fff;border-radius:28px 28px 0 0;z-index:48;transform:translateY(620px);
+        box-shadow:0 -10px 30px rgba(0,0,0,0.18);padding:12px 18px">
+     <div style="width:44px;height:5px;border-radius:3px;background:#dfe5e1;margin:0 auto 14px"></div>
+     <div style="display:flex;gap:12px;align-items:center"><div class="fic" style="width:44px;height:50px"><b>PDF</b></div>
+       <div><div style="font-size:16px;font-weight:600">Lab Report</div><div class="rsub">14 Mar 2025 · Sunrise Diagnostics</div></div>
+       <div style="margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.1em;color:#1E7A55;background:#E3F3EA;padding:6px 9px;border-radius:10px">ORIGINAL</div></div>
+     <div style="margin-top:14px;border:1.5px solid #E2EAE4;border-radius:12px;padding:14px;background:#fcfdfc">
+       <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;letter-spacing:.12em;color:#1E7A55"><span>SUNRISE DIAGNOSTICS</span><span style="color:#85918a">PAGE 1 OF 2</span></div>
+       <div style="height:1.5px;background:#1E7A55;margin:7px 0 10px"></div>
+       <div style="font-size:11px;color:#85918a;display:flex;justify-content:space-between;margin-bottom:4px"><span>Test</span><span>Result</span></div>
+       ${rows.map((r, i) => `<div style="position:relative;display:flex;justify-content:space-between;font-size:13px;padding:7px 4px;border-top:1px solid #eef2ef">
+           ${i === 3 ? '<i id="src_hl" style="position:absolute;left:-4px;top:2px;bottom:2px;width:0;background:rgba(91,211,154,0.32);border-radius:6px"></i>' : ''}
+           <span style="position:relative;${i === 3 ? 'font-weight:700' : ''}">${r[0]}</span><span style="position:relative;${i === 3 ? 'font-weight:700' : ''}">${r[1]} <small style="color:#85918a">${r[2]}</small></span></div>`).join('')}
+       <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:flex-end"><div style="font-size:10px;color:#85918a">Verified · Dr. R. Mehta, MD Pathology</div><i style="display:block;width:46px;height:18px;border-bottom:1.5px solid #9aa39d"></i></div>
+     </div>
+   </div>`;
+}
+if (OV) {
+  const scr = $('pA').querySelector('.scr');
+  scr.insertAdjacentHTML('beforeend', camScreen() + srcSheet());
+  $('k_sec1').innerHTML = "Every patient's journey,";
+  $('k_no2').innerHTML = $('k_no2').innerHTML.replace('No sorting.', 'No sorting by date.');
+  $('k_id').innerHTML = 'Done <em>for you.</em>';
+}
+function drawProdOV(t) {
+  drawProd(tmap(t));
+  ['k_exact', 'k_cat', 'k_org', 'k_no3', 'k_pic', 'k_one'].forEach(id => { $(id).style.opacity = 0; });
+  $('k_id').style.color = 'rgb(27,29,28)';
+  ['k_snap1', 'k_snap2', 'k_src1', 'k_src2'].forEach(id => { $(id).style.display = 'block'; });
+  rise($('k_snap1'), t, 40.55, 0.55, [43.05, 43.4]); rise($('k_snap2'), t, 41.65, 0.55, [43.05, 43.4]);
+  rise($('k_src1'), t, 56.85, 0.6); rise($('k_src2'), t, 57.55, 0.6);
+  FEATS.forEach((f, i) => { const e = $('ft' + i); e.style.opacity = parseFloat(e.style.opacity || 0) * (1 - seg(t, 56.55, 56.9)); });
+  // camera: slides in over the vault, finds the report, snaps, adds a PDF, slides away to the upload list
+  const cam = $('scr_cam'), cin = eio(seg(t, 40.30, 40.70)), cout = eio(seg(t, 42.75, 43.15));
+  cam.style.display = t >= 40.30 && t < 43.2 ? 'block' : 'none';
+  cam.style.transform = `translateX(${(1 - cin) * 392 - cout * 392}px)`;
+  const det = eback(seg(t, 40.75, 41.05));
+  $('cam_frame').style.opacity = clamp(det * 1.2); $('cam_frame').style.transform = `rotate(-4deg) scale(${1.12 - 0.12 * det})`;
+  $('cam_pill').style.opacity = seg(t, 40.9, 41.1);
+  const fl = seg(t, 41.08, 41.12) * (1 - seg(t, 41.14, 41.45));
+  $('cam_flash').style.opacity = fl * 0.9;
+  $('cam_shut').style.transform = `scale(${1 - 0.12 * Math.sin(Math.PI * seg(t, 41.02, 41.22))})`;
+  const kth = eio(seg(t, 41.15, 41.55));
+  void kth;
+  $('cam_thumb').style.opacity = seg(t, 41.4, 41.6);
+  const pdf = seg(t, 41.75, 41.95);
+  $('cam_m0').style.color = pdf > 0.5 ? 'rgba(255,255,255,0.55)' : '#5BD39A'; $('cam_m1').style.color = pdf > 0.5 ? '#5BD39A' : 'rgba(255,255,255,0.55)';
+  $('cam_pdf').style.transform = `scale(${1 + 0.15 * Math.sin(Math.PI * seg(t, 41.75, 42.05))})`;
+  $('cam_toast').style.opacity = seg(t, 42.25, 42.45); $('cam_toast').style.transform = `translateX(-50%) translateY(${(1 - eo(seg(t, 42.25, 42.6))) * 14}px)`;
+  // source: back to the CA 15-3 trend, tap the value, the original report slides up with the line highlighted
+  const sc0 = parseFloat($('ov_scroll').style.top || 0);
+  if (t >= 56.6) $('ov_scroll').style.top = (sc0 * (1 - eio(seg(t, 56.7, 57.1)))) + 'px';
+  const tap = seg(t, 57.15, 57.6);
+  $('src_tap').style.opacity = tap > 0 && tap < 1 ? 1 - tap : 0; $('src_tap').style.transform = `scale(${1 + 2.2 * tap})`;
+  const ks = eo(seg(t, 57.45, 57.95));
+  $('src_sheet').style.transform = `translateY(${(1 - ks) * 620}px)`; $('src_dim').style.opacity = ks;
+  $('src_hl').style.width = (eio(seg(t, 58.15, 58.6)) * 104) + '%';
+}
+function drawBrandOV(t) {
+  const L = $('br_logo'); L.style.transform = `scale(${0.96 + 0.05 * eo(seg(t, 31.45, 36.5))})`;
+  const km = eback(seg(t, 31.75, 32.4)); $('br_mark').style.opacity = clamp(seg(t, 31.75, 32.1)); $('br_mark').style.transform = `scale(${0.7 + 0.3 * km}) rotate(${(1 - km) * -20}deg)`;
+  const kw = eio(seg(t, 32.2, 32.95)); $('br_word').style.clipPath = `inset(-20px ${(1 - kw) * 100}% -20px 0)`; $('br_word').style.opacity = clamp(kw * 3);
+  rise($('br_tag'), t, 34.0, 0.6);
+}
+function drawEndOV(t) {
+  const L = $('en_logo'); L.style.transform = `scale(${0.97 + 0.03 * eo(seg(t, 66.95, 74.5))})`;
+  const km = eback(seg(t, 67.0, 67.6)); $('en_mark').style.opacity = clamp(seg(t, 67.0, 67.3)); $('en_mark').style.transform = `scale(${0.7 + 0.3 * km}) rotate(${(1 - km) * -20}deg)`;
+  const kw = eio(seg(t, 67.2, 67.85)); $('en_word').style.clipPath = `inset(-20px ${(1 - kw) * 100}% -20px 0)`; $('en_word').style.opacity = clamp(kw * 3);
+  rise($('en_tag'), t, 67.95, 0.6); rise($('en_pow'), t, 70.4, 0.6);
+}
+
 window.renderFrame = function (fi) {
   const t = fi / FPS;
+  if (OV) {
+    for (const id of Object.keys(SC)) $(id).style.display = 'none';
+    for (const [id, [a, b]] of Object.entries(SCO)) $(id).style.display = (t >= a && t < b) ? 'block' : 'none';
+    if (t >= SCO.brand[0] && t < SCO.brand[1]) drawBrandOV(t);
+    if (t >= SCO.prod[0] && t < SCO.prod[1]) drawProdOV(t);
+    if (t >= SCO.search[0] && t < SCO.search[1]) drawSearch(t + 5.75);
+    if (t >= SCO.sixty[0] && t < SCO.sixty[1]) drawSixty(t + 5.45);
+    if (t >= SCO.endc[0] && t < SCO.endc[1]) drawEndOV(t);
+    return true;
+  }
   if (V4) {
     for (const [id, [a, b]] of Object.entries(SC4)) $(id).style.display = (t >= a && t < b) ? 'block' : 'none';
     if (t >= SC4.docs[0] && t < SC4.docs[1]) drawDocs(t);

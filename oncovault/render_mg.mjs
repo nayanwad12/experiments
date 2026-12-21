@@ -10,8 +10,8 @@ try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = awa
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const FPS = 24, WORKERS = +opt('workers', 4), STILLS = opt('stills', null), ONLY = opt('only', null);
-const V4 = args.includes('--v4');
-const URL = pathToFileURL(path.join(HERE, 'mg.html')).href + (V4 ? '?v4=1' : '');
+const V4 = args.includes('--v4'), OVM = args.includes('--ov');
+const URL = pathToFileURL(path.join(HERE, 'mg.html')).href + (OVM ? '?ov=1' : V4 ? '?v4=1' : '');
 
 async function open() {
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
